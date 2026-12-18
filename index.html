@@ -13542,10 +13542,39 @@
             });
         }
 
-        // Initialize application on load
+       // Initialize application on load & receive ?class= from Link 1
         window.addEventListener("DOMContentLoaded", () => {
             loadState();
+
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const selectedClass = params.get("class");
+
+                if (selectedClass) {
+                    const classNames = {
+                        k_mid: "ថ្នាក់ទី៖ មត្តេយ្យមធ្យម",
+                        k_high: "ថ្នាក់ទី៖ មត្តេយ្យខ្ពស់",
+                        g1: "ថ្នាក់ទី៖ ១(ក)",
+                        g2: "ថ្នាក់ទី៖ ២(ក)",
+                        g3: "ថ្នាក់ទី៖ ៣(ក)",
+                        g4: "ថ្នាក់ទី៖ ៤(ក)",
+                        g5: "ថ្នាក់ទី៖ ៥(ក)",
+                        g6: "ថ្នាក់ទី៖ ៦(ក)"
+                    };
+
+                    if (classNames[selectedClass]) {
+                        appState.settings.roomShort = classNames[selectedClass];
+                        appState.settings.grade = classNames[selectedClass];
+                        saveState();
+                        if (typeof applySettingsToDashboard === "function") {
+                            applySettingsToDashboard();
+                        }
+                        if (typeof showToast === "function") {
+                            showToast(`បានបើក ${classNames[selectedClass]} រួចរាល់!`);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error("Error reading class parameter:", e);
+            }
         });
-    </script>
-</body>
-</html>
