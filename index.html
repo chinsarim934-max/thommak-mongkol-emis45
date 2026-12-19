@@ -13759,5 +13759,11 @@
   startLink2AutoSync();
   window.addEventListener("online", startLink2AutoSync);
 </script>
+    if (window.pushClassDataToLink1) {
+  window.pushClassDataToLink1({
+    teacherName: currentTeacherName || "",
+    students: studentsList || []
+  });
+}
 </body>
 </html>
