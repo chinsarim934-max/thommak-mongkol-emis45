@@ -13582,15 +13582,14 @@
   import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
   import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyCkb8Lf-x1pxX1v_Pkv3nf2-mOJPFbbhSM",
-    authDomain: "thommamongkol-school27.firebaseapp.com",
-    projectId: "thommamongkol-school27",
-    storageBucket: "thommamongkol-school27.firebasestorage.app",
-    messagingSenderId: "610155757773",
-    appId: "1:610155757773:web:e52ff243168fda2dff2984"
-  };
-
+  const firebaseConfig = {
+  apiKey: "AIzaSyAtgDN6HcnOxIe6X6WDrJkim-os5Zj-OgY",
+  authDomain: "thommamongkol-school27-b948d.firebaseapp.com",
+  projectId: "thommamongkol-school27-b948d",
+  storageBucket: "thommamongkol-school27-b948d.firebasestorage.app",
+  messagingSenderId: "715512358070",
+  appId: "1:715512358070:web:2a8bc1ac880e58bfb5f217"
+};
   const APP_ID = "thommamongkol-emis-v1";
   const urlParams = new URLSearchParams(window.location.search);
   const SCHOOL_CODE = (urlParams.get("school") || "03130406021").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
