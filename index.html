@@ -13575,5 +13575,85 @@
             }
         });
     </script>
+    <!-- Real-Time Firebase Auto-Sync for Link 2 (thommak-mongkol-emis45) -->
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCkb8Lf-x1pxX1v_Pkv3nf2-m0JPfbbhSM",
+    authDomain: "thommamongkol-school27.firebaseapp.com",
+    projectId: "thommamongkol-school27",
+    storageBucket: "thommamongkol-school27.firebasestorage.app",
+    messagingSenderId: "610155757773",
+    appId: "1:610155757773:web:e52ff243168fda2dff2984"
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const currentClassId = params.get("class") || "g6";
+  const schoolCode = params.get("school") || "03130406021";
+
+  const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const docRef = doc(db, "artifacts", "moeys-emis-thommamongkol-school27", "public", "data", "emis45_classes", `${schoolCode}_${currentClassId}`);
+
+  let lastSavedStr = "";
+  let syncTimer = null;
+
+  async function pushToCloud() {
+    if (typeof appState === "undefined") return;
+    try {
+      const jsonStr = JSON.stringify(appState);
+      if (jsonStr === lastSavedStr) return;
+      lastSavedStr = jsonStr;
+      await setDoc(docRef, {
+        classId: currentClassId,
+        schoolCode: schoolCode,
+        updatedAt: new Date().toISOString(),
+        dataJson: jsonStr
+      });
+    } catch (err) {
+      console.error("Cloud push error:", err);
+    }
+  }
+
+  // តាមដាន និងរក្សាទុកស្វ័យប្រវត្តិរាល់ពេលមានការកែប្រែ appState
+  if (typeof window.saveState === "function") {
+    const origSave = window.saveState;
+    window.saveState = function (...args) {
+      const res = origSave.apply(this, args);
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(pushToCloud, 600);
+      return res;
+    };
+  }
+
+  // ចូលប្រើ Firebase និងទាញយកទិន្នន័យថ្នាក់នេះពី Cloud អូតូ
+  signInAnonymously(auth).then(async () => {
+    try {
+      const snap = await getDoc(docRef);
+      if (snap.exists() && snap.data().dataJson && typeof appState !== "undefined") {
+        const cloudData = JSON.parse(snap.data().dataJson);
+        lastSavedStr = snap.data().dataJson;
+        Object.assign(appState, cloudData);
+        if (typeof applySettingsToDashboard === "function") applySettingsToDashboard();
+      }
+    } catch (e) {
+      console.error("Cloud load error:", e);
+    }
+
+    onSnapshot(docRef, (snap) => {
+      if (!snap.exists() || !snap.data().dataJson || typeof appState === "undefined") return;
+      if (snap.data().dataJson === lastSavedStr) return;
+      try {
+        lastSavedStr = snap.data().dataJson;
+        Object.assign(appState, JSON.parse(snap.data().dataJson));
+        if (typeof applySettingsToDashboard === "function") applySettingsToDashboard();
+      } catch (e) {}
+    });
+  }).catch(err => console.error("Firebase Auth error:", err));
+</script>
 </body>
 </html>
