@@ -13574,196 +13574,127 @@
                 console.error("Error reading class parameter:", e);
             }
         });
-    </script> 
- <script type="module">
-  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-  const EMBEDDED_SCHOOL_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyAtgDN6HcnOxIe6X6WDrJkim-os5Zj-OgY",
-    authDomain: "thommamongkol-school27-b948d.firebaseapp.com",
-    projectId: "thommamongkol-school27-b948d",
-    storageBucket: "thommamongkol-school27-b948d.firebasestorage.app",
-    messagingSenderId: "715512358070",
-    appId: "1:715512358070:web:2a8bc1ac880e58bfb5f217"
-  };
-
-  // 1. ភ្ជាប់ Firebase App
-  const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_SCHOOL_FIREBASE_CONFIG);
-  const auth = getAuth(app);
-
-  // 2. បើក Offline Persistence (ទោះបិទកម្មវិធី ឬដាច់អ៊ីនធឺណិត ពេលបើកវិញវា Auto-Sync)
-  const db = initializeFirestore(app, {
-    localCache: persistentLocalCache({
-      tabManager: persistentMultipleTabManager()
-    })
-  });
-
-  // 3. រក្សាការចូលគណនីជាប់រហូត (Local Persistence) + Auto Anonymous Login
-  async function startPermanentCloudSync() {
-    try {
-      await setPersistence(auth, browserLocalPersistence);
-    } catch (e) {
-      console.log("Auth persistence:", e);
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        try {
-          await signInAnonymously(auth);
-        } catch (err) {
-          console.error("Anonymous sign-in error:", err);
-        }
-        return;
-      }
-
-      // 4. ស្តាប់ទិន្នន័យ Real-time គ្រប់ទាំង ៨ ថ្នាក់
-      const colRef = collection(db, "artifacts/moeys-emis-thommamongkol-school27/public/data/emis45_classes");
-      window.emis45SyncedClasses = window.emis45SyncedClasses || {};
-
-      // ទាញទិន្នន័យចាស់ពី localStorage មកបង្ហាញភ្លាមៗពេលបើកកម្មវិធី
-      const cached = localStorage.getItem("emis45_cached_classes");
-      if (cached) {
-        try { window.emis45SyncedClasses = JSON.parse(cached); } catch (_) {}
-      }
-
-      onSnapshot(colRef, (snapshot) => {
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data() || {};
-          const parts = docSnap.id.split("_");
-          const classId = parts.length > 1 ? parts.slice(1).join("_") : docSnap.id;
-          window.emis45SyncedClasses[classId] = data;
-        });
-
-        localStorage.setItem("emis45_cached_classes", JSON.stringify(window.emis45SyncedClasses));
-
-        const statusBadge = document.getElementById("auto-cloud-status");
-        if (statusBadge) {
-          statusBadge.textContent = "🟢 Cloud Auto-Sync ភ្ជាប់ជាប់រហូត";
-        }
-      }, (error) => {
-        console.warn("Realtime sync error:", error);
-      });
-    });
-  }
-
-  startPermanentCloudSync();
-  window.addEventListener("online", startPermanentCloudSync);
-
- </script>
-    <!-- Auto-Sync & Class Isolation Engine for Link 2 (thommak-mongkol-emis45) -->
+  
+</script>
+    <!-- Auto-Sync Bridge: Link 2 (thommak-mongkol-emis45) <--> Link 1 (thommak-mongkol-emis30) -->
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-  const EMBEDDED_SCHOOL_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyAtgDN6HcnOxIe6X6WDrJkim-os5Zj-OgY",
-    authDomain: "thommamongkol-school27-b948d.firebaseapp.com",
-    projectId: "thommamongkol-school27-b948d",
-    storageBucket: "thommamongkol-school27-b948d.firebasestorage.app",
-    messagingSenderId: "715512358070",
-    appId: "1:715512358070:web:2a8bc1ac880e58bfb5f217"
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCkb8Lf-x1pxX1v_Pkv3nf2-mOJPFbbhSM",
+    authDomain: "thommamongkol-school27.firebaseapp.com",
+    projectId: "thommamongkol-school27",
+    storageBucket: "thommamongkol-school27.firebasestorage.app",
+    messagingSenderId: "610155757773",
+    appId: "1:610155757773:web:e52ff243168fda2dff2984"
   };
 
-  const SCHOOL_CODE = "03130406021";
-  const LIVE_PATH = "artifacts/moeys-emis-thommamongkol-school27/public/data/emis45_classes";
-  const HISTORY_PATH = "artifacts/moeys-emis-thommamongkol-school27/public/data/emis45_history";
+  const APP_ID = "thommamongkol-emis-v1";
+  const urlParams = new URLSearchParams(window.location.search);
+  const SCHOOL_CODE = (urlParams.get("school") || "03130406021").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+  const CLASS_ID = (urlParams.get("class") || localStorage.getItem("emis45_active_class") || "g6").trim();
+  localStorage.setItem("emis45_active_class", CLASS_ID);
 
-  // ១. អានកូដថ្នាក់ពី URL (?class=g1 ... g6) ដើម្បីកុំឱ្យជាន់ទិន្នន័យគ្នា
-  const params = new URLSearchParams(window.location.search);
-  const CURRENT_CLASS_ID = params.get("class") || localStorage.getItem("last_active_class") || "g6";
-  localStorage.setItem("last_active_class", CURRENT_CLASS_ID);
+  // កាត់កូដបែងចែកទិន្នន័យតាមថ្នាក់ (Class Isolation)
+  const roomDocPath = `artifacts/${APP_ID}/public/data/school_emis_rooms/${SCHOOL_CODE}`;
+  const classDocPath = `artifacts/${APP_ID}/public/data/emis45_classes/${SCHOOL_CODE}_${CLASS_ID}`;
 
-  const CLASS_NAMES = {
-    k_mid: "ថ្នាក់មត្តេយ្យមធ្យម",
-    k_high: "ថ្នាក់មត្តេយ្យខ្ពស់",
-    g1: "ថ្នាក់ទី១",
-    g2: "ថ្នាក់ទី២",
-    g3: "ថ្នាក់ទី៣",
-    g4: "ថ្នាក់ទី៤",
-    g5: "ថ្នាក់ទី៥",
-    g6: "ថ្នាក់ទី៦"
-  };
-
-  // បង្ហាញឈ្មោះថ្នាក់បច្ចុប្បន្នលើចំណងជើងទំព័រ (បើចង់)
-  window.CURRENT_CLASS_ID = CURRENT_CLASS_ID;
-  window.CURRENT_CLASS_NAME = CLASS_NAMES[CURRENT_CLASS_ID] || CURRENT_CLASS_ID;
-  document.title = `គ្រប់គ្រង${window.CURRENT_CLASS_NAME} — បឋមសិក្សា ធម្មមង្គល`;
-
-  const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_SCHOOL_FIREBASE_CONFIG);
+  const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
   const auth = getAuth(app);
-  const db = initializeFirestore(app, {
-    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-  });
+  const db = getFirestore(app);
 
-  // ២. មុខងាររក្សាទុកទិន្នន័យថ្នាក់នេះឡើង Cloud (ទាំងទិន្នន័យបច្ចុប្បន្ន និងប្រវត្តិតាម ថ្ងៃ/ខែ/ឆ្នាំ)
-  window.pushClassDataToLink1 = async function (payload) {
+  // បម្លែងទិន្នន័យពី Link 2 (appState) ទៅជាទម្រង់ដែល Link 1 ស្គាល់
+  function convertAppStateToLink1Class() {
+    const st = window.appState || (typeof appState !== "undefined" ? appState : null);
+    if (!st) return null;
+    const s = st.settings || {};
+    const students = (st.students || []).map(stu => ({
+      id: stu.id || "",
+      name: stu.name || "",
+      gender: stu.gender || "ប្រុស",
+      birthDate: stu.dob || "",
+      phone: stu.phone || "",
+      currentVillage: stu.address || "",
+      isRepeater: !!stu.isRepeat,
+      isOrphan: !!stu.isOrphan,
+      isDisabled: !!stu.isDisabled,
+      pov1: !!stu.isPoor,
+      note: stu.note || ""
+    }));
+    return {
+      classId: CLASS_ID,
+      schoolCode: SCHOOL_CODE,
+      teacherName: s.teacher || "",
+      teacherPhone: s.phone || "",
+      students,
+      updatedAt: Date.now()
+    };
+  }
+
+  // មុខងារបាញ់ទិន្នន័យថ្នាក់នេះទៅ Link 1 ដោយស្វ័យប្រវត្តិ
+  window.pushLink2ToLink1 = async function () {
+    const payload = convertAppStateToLink1Class();
+    if (!payload || !auth.currentUser) return;
     try {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const dd = String(now.getDate()).padStart(2, "0");
+      // ១. រក្សាទុកដាច់ដោយឡែកតាមថ្នាក់ (emis45_classes/03130406021_g6)
+      await setDoc(doc(db, classDocPath), payload, { merge: true });
 
-      const dataToSave = {
-        ...payload,
-        classId: CURRENT_CLASS_ID,
-        className: window.CURRENT_CLASS_NAME,
-        schoolCode: SCHOOL_CODE,
-        updatedAt: Date.now(),
-        lastSavedDate: `${yyyy}-${mm}-${dd}`
-      };
-
-      // ក. រក្សាទុកទិន្នន័យបច្ចុប្បន្ន (សម្រាប់ Link ទី១ ទាញទៅបូកសរុបភ្លាមៗ)
-      const liveRef = doc(db, LIVE_PATH, `${SCHOOL_CODE}_${CURRENT_CLASS_ID}`);
-      await setDoc(liveRef, dataToSave, { merge: true });
-
-      // ខ. រក្សាទុកប្រវត្តិតាម ថ្ងៃ/ខែ/ឆ្នាំ អូតូ
-      const historyRef = doc(db, HISTORY_PATH, `${SCHOOL_CODE}_${yyyy}_${mm}_${dd}_${CURRENT_CLASS_ID}`);
-      await setDoc(historyRef, dataToSave, { merge: true });
-
-      // គ. រក្សាទុកក្នុងឧបករណ៍ផ្ទាល់ (ដាច់ដោយឡែកតាមថ្នាក់)
-      localStorage.setItem(`emis45_class_${CURRENT_CLASS_ID}`, JSON.stringify(dataToSave));
-      console.log(`✅ Auto-synced [${CURRENT_CLASS_ID}] & saved history ${yyyy}-${mm}-${dd}`);
+      // ២. អាប់ដេតចូល Room រួមរបស់ Link 1 (school_emis_rooms/03130406021) ដោយមិនប៉ះពាល់ថ្នាក់ផ្សេង
+      const roomRef = doc(db, roomDocPath);
+      const roomSnap = await getDoc(roomRef);
+      if (roomSnap.exists()) {
+        const roomData = roomSnap.data();
+        if (roomData && roomData.stateJson) {
+          const parsed = JSON.parse(roomData.stateJson);
+          if (parsed && parsed.classes && parsed.classes[CLASS_ID]) {
+            parsed.classes[CLASS_ID].teacher = {
+              ...(parsed.classes[CLASS_ID].teacher || {}),
+              name: payload.teacherName || parsed.classes[CLASS_ID].teacher?.name || "",
+              phone: payload.teacherPhone || parsed.classes[CLASS_ID].teacher?.phone || ""
+            };
+            parsed.classes[CLASS_ID].students = payload.students;
+            await setDoc(roomRef, {
+              schoolCode: SCHOOL_CODE,
+              updatedAt: Date.now(),
+              updatedBy: `link2_${CLASS_ID}`,
+              stateJson: JSON.stringify(parsed)
+            }, { merge: true });
+          }
+        }
+      }
+      console.log(`✅ Auto-synced [${CLASS_ID}] from Link 2 to Link 1!`);
     } catch (err) {
-      console.error("❌ Cloud Sync Error:", err);
+      console.error("❌ Link 2 Sync Error:", err);
     }
   };
 
-  // ៣. ភ្ជាប់អូតូជាអចិន្ត្រៃយ៍ (ទោះបិទកម្មវិធី ឬដាច់អ៊ីនធឺណិត)
-  async function startLink2AutoSync() {
+  // ភ្ជាប់អូតូជាអចិន្ត្រៃយ៍ និងចាប់យករាល់ពេលហៅ saveState()
+  async function startLink2Bridge() {
     try { await setPersistence(auth, browserLocalPersistence); } catch (_) {}
-
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         try { await signInAnonymously(auth); } catch (_) {}
         return;
       }
-
-      const liveRef = doc(db, LIVE_PATH, `${SCHOOL_CODE}_${CURRENT_CLASS_ID}`);
-      onSnapshot(liveRef, (snap) => {
-        if (snap.exists()) {
-          const cloudData = snap.data();
-          window.currentSyncedClassData = cloudData;
-          localStorage.setItem(`emis45_class_${CURRENT_CLASS_ID}`, JSON.stringify(cloudData));
-          // ហៅអនុគមន៍ Render ទិន្នន័យរបស់អ្នកឡើងវិញ (ប្រសិនបើមាន)
-          if (typeof window.onCloudClassDataLoaded === "function") {
-            window.onCloudClassDataLoaded(cloudData);
-          }
-        }
-      });
+      // បាញ់ទិន្នន័យលើកដំបូងពេលបើក Link 2
+      setTimeout(() => window.pushLink2ToLink1(), 1200);
     });
   }
 
-  startLink2AutoSync();
-  window.addEventListener("online", startLink2AutoSync);
+  // ភ្ជាប់ជាមួយ saveState() របស់ Link 2 ដោយស្វ័យប្រវត្តិ
+  const origSaveState = window.saveState;
+  if (typeof origSaveState === "function") {
+    window.saveState = function (...args) {
+      const res = origSaveState.apply(this, args);
+      if (window.pushLink2ToLink1) window.pushLink2ToLink1();
+      return res;
+    };
+  }
+
+  startLink2Bridge();
+  window.addEventListener("online", startLink2Bridge);
 </script>
-    if (window.pushClassDataToLink1) {
-  window.pushClassDataToLink1({
-    teacherName: currentTeacherName || "",
-    students: studentsList || []
-  });
-}
 </body>
 </html>
