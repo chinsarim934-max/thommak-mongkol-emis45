@@ -13828,187 +13828,126 @@
   });
 </script>
 </script>
-    <!-- បណ្ណាល័យ SheetJS សម្រាប់ទាញគំរូ និងនាំចូលឯកសារ Excel (.xlsx / .xls / .csv) -->
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-<!-- ផ្ទាំងមុខងារ ទាញគំរូ Excel និង នាំចូលជា Excel (ប្រវត្តិរូបសិស្ស ទាំង ៨ ថ្នាក់) -->
-<div id="emis45-profile-excel-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-  <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border-2 border-emerald-600 overflow-hidden">
-    <!-- ក្បាលផ្ទាំង -->
-    <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-emerald-700 to-teal-800 text-white">
-      <h3 class="font-moul text-sm sm:text-base">
-        📑 ទាញគំរូ Excel & នាំចូលប្រវត្តិរូបសិស្ស (ទាំង ៨ ថ្នាក់)
-      </h3>
-      <button onclick="document.getElementById('emis45-profile-excel-modal').classList.add('hidden')" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow">
-        ✕ បិទ
-      </button>
-    </div>
-
-    <!-- តួផ្ទាំង -->
-    <div class="p-4 space-y-4">
-      <!-- ជ្រើសរើសថ្នាក់ -->
-      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-        <label class="block text-xs sm:text-sm font-bold text-emerald-900 mb-1.5">
-          ១. ជ្រើសរើសថ្នាក់សម្រាប់ ទាញគំរូ ឬ នាំចូលប្រវត្តិរូបសិស្ស៖
-        </label>
-        <select id="xl-profile-class-select" class="w-full px-3 py-2 text-sm font-bold rounded-xl border-2 border-emerald-400 bg-white text-slate-900">
-          <option value="k_mid">ថ្នាក់មត្តេយ្យមធ្យម (k_mid)</option>
-          <option value="k_high">ថ្នាក់មត្តេយ្យខ្ពស់ (k_high)</option>
-          <option value="g1">ថ្នាក់ទី១ (g1)</option>
-          <option value="g2">ថ្នាក់ទី២ (g2)</option>
-          <option value="g3">ថ្នាក់ទី៣ (g3)</option>
-          <option value="g4">ថ្នាក់ទី៤ (g4)</option>
-          <option value="g5">ថ្នាក់ទី៥ (g5)</option>
-          <option value="g6">ថ្នាក់ទី៦ (g6)</option>
-        </select>
-      </div>
-
-      <!-- ប៊ូតុងទាញគំរូ Excel -->
-      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
-        <p class="text-xs sm:text-sm font-bold text-sky-900 mb-2">
-          ២. ទាញយកឯកសារគំរូ Excel ដើម្បីបំពេញឈ្មោះសិស្ស៖
-        </p>
-        <button onclick="downloadStudentProfileExcelTemplate()" class="w-full py-2.5 px-4 bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm rounded-xl shadow flex items-center justify-center gap-2">
-          ⬇️ ទាញគំរូ Excel (.xlsx)
-        </button>
-      </div>
-
-      <!-- នាំចូលឯកសារ Excel -->
-      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-3">
-        <p class="text-xs sm:text-sm font-bold text-amber-900">
-          ៣. នាំចូលឯកសារ Excel ដែលបានបំពេញរួច៖
-        </p>
-        <div class="flex flex-wrap gap-4 text-xs font-bold text-slate-700">
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="xl-import-mode" value="append" checked class="accent-emerald-700">
-            បន្ថែមពីលើទិន្នន័យចាស់ (Append)
-          </label>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input type="radio" name="xl-import-mode" value="replace" class="accent-rose-600">
-            ជំនួសទិន្នន័យចាស់ទាំងអស់ (Replace)
-          </label>
-        </div>
-
-        <input id="xl-profile-file-input" type="file" accept=".xlsx,.xls,.csv" onchange="importStudentProfileFromExcel(event)" class="hidden" />
-        <button onclick="document.getElementById('xl-profile-file-input').click()" class="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl shadow flex items-center justify-center gap-2">
-          ⬆️ នាំចូលជា Excel (.xlsx / .xls / .csv)
-        </button>
-      </div>
-
-      <p id="xl-profile-status" class="text-center text-xs sm:text-sm font-bold text-emerald-700 min-h-[20px]"></p>
-      <p class="text-[11px] text-slate-500 text-center">
-        * ក្រោយនាំចូលរួច ទិន្នន័យនឹងត្រូវរក្សាទុកក្នុងប្រព័ន្ធ និង Auto-Sync ទៅកាន់ Cloud (thommamongkol-school27-b948d) ភ្លាមៗ។
-      </p>
-    </div>
-  </div>
-</div>
-
-<!-- ប៊ូតុងអណ្តែត (Floating Button) ងាយស្រួលចុចបើកផ្ទាំងទាញគំរូ & នាំចូល Excel -->
-<button
-  type="button"
-  onclick="openProfileExcelModal()"
- utton onclick="openProfileExcelModal()" title="ទាញគំរូ Excel និង នាំចូលប្រវត្តិរូបសិស្ស" class="fixed bottom-5 right-5 z-40 px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 text-white font-bold text-xs sm:text-sm rounded-full shadow-xl border-2 border-white flex items-center gap-1.5">
->
-  📑 គំរូ/នាំចូល Excel
-</button>
-  📑 គំរូ/នាំចូល Excel
-</button>
+   <!-- បណ្ណាល័យ SheetJS សម្រាប់ទាញគំរូ និងនាំចូល Excel (.xlsx / .xls / .csv) -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
 <script>
-  const XL_PROFILE_CLASS_LABELS = {
-    k_mid: "ថ្នាក់មត្តេយ្យមធ្យម",
-    k_high: "ថ្នាក់មត្តេយ្យខ្ពស់",
-    g1: "ថ្នាក់ទី១",
-    g2: "ថ្នាក់ទី២",
-    g3: "ថ្នាក់ទី៣",
-    g4: "ថ្នាក់ទី៤",
-    g5: "ថ្នាក់ទី៥",
-    g6: "ថ្នាក់ទី៦"
-  };
+  // មុខងារបង្កើត និងដាក់ប៊ូតុងទីតាំងថេរ (Inline / Docked) នៅក្នុងផ្នែក «ប្រវត្តិរូបសិស្ស»
+  function injectInlineStudentExcelToolbar() {
+    // កុំឱ្យដាក់ជាន់គ្នា
+    if (document.getElementById("emis45-inline-excel-bar")) return;
 
-  window.openProfileExcelModal = function () {
-    const modal = document.getElementById("emis45-profile-excel-modal");
-    const status = document.getElementById("xl-profile-status");
-    if (!modal) return;
-    if (status) status.textContent = "";
-
-    // ព្យាយាមជ្រើសរើសថ្នាក់ដែលកំពុងបើកលើផ្ទាំង Link 2 ដោយស្វ័យប្រវត្តិ
-    const curCls = window.currentClassId || window.activeClassId || localStorage.getItem("emis45_active_class");
-    const sel = document.getElementById("xl-profile-class-select");
-    if (sel && curCls && XL_PROFILE_CLASS_LABELS[curCls]) {
-      sel.value = curCls;
+    // ស្វែងរកទីតាំងក្បាលផ្នែក «ប្រវត្តិរូបសិស្ស» ឬតារាងបញ្ជីសិស្ស
+    let anchor = null;
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span"));
+    for (const el of headings) {
+      const txt = (el.textContent || "").trim();
+      if (txt.includes("ប្រវត្តិរូបសិស្ស") && el.children.length <= 2 && el.offsetParent !== null) {
+        anchor = el.closest("div.flex, div.grid, section, header") || el;
+        break;
+      }
     }
 
-    modal.classList.remove("hidden");
-  };
+    // បើរកមិនឃើញក្បាលប្រវត្តិរូបសិស្សទេ សាកល្បងរកតារាងសិស្ស
+    if (!anchor) return;
 
-  // ១. មុខងារទាញគំរូ Excel (.xlsx)
-  window.downloadStudentProfileExcelTemplate = function () {
-    const status = document.getElementById("xl-profile-status");
-    const clsId = document.getElementById("xl-profile-class-select")?.value || "g6";
-    const clsLabel = XL_PROFILE_CLASS_LABELS[clsId] || clsId;
+    const bar = document.createElement("div");
+    bar.id = "emis45-inline-excel-bar";
+    bar.className = "my-2 p-2.5 bg-emerald-50 border border-emerald-300 rounded-xl flex flex-wrap items-center justify-between gap-2 shadow-sm";
+    bar.innerHTML = `
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-950">
+        <span>📊 គ្រប់គ្រងទិន្នន័យសិស្សតាម Excel៖</span>
+        <span id="emis45-excel-inline-status" class="text-xs font-bold text-emerald-700"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="downloadStudentExcelTemplate()" class="px-3 py-1.5 bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-bold rounded-lg shadow flex items-center gap-1.5 cursor-pointer">
+          📥 ទាញគំរូ Excel
+        </button>
+        <label class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold rounded-lg shadow flex items-center gap-1.5 cursor-pointer">
+          📤 នាំចូលជា Excel
+          <input id="emis45-excel-import-input" type="file" accept=".xlsx,.xls,.csv" onchange="importStudentsFromExcel(event)" class="hidden" />
+        </label>
+      </div>
+    `;
 
+    // ដាក់ប៊ូតុងនៅខាងក្រោមក្បាល «ប្រវត្តិរូបសិស្ស» ផ្ទាល់ (Inline / Docked)
+    anchor.insertAdjacentElement("afterend", bar);
+  }
+
+  // ស្វែងរកលេខកូដថ្នាក់បច្ចុប្បន្នដែលកំពុងបើក (k_mid, k_high, g1 ... g6)
+  function getActiveClassIdForExcel() {
+    const candidates = [
+      window.currentClassId,
+      window.activeClassId,
+      window.selectedClassId,
+      document.getElementById("classSelect")?.value,
+      document.getElementById("activeClassSelect")?.value,
+      localStorage.getItem("emis45_active_class")
+    ];
+    for (const c of candidates) {
+      if (c && ["k_mid", "k_high", "g1", "g2", "g3", "g4", "g5", "g6"].includes(String(c))) {
+        return String(c);
+      }
+    }
+    return "g6"; // តម្លៃដើម
+  }
+
+  // ១. មុខងារទាញយកគំរូ Excel (.xlsx)
+  window.downloadStudentExcelTemplate = function () {
+    const statusEl = document.getElementById("emis45-excel-inline-status");
     if (typeof XLSX === "undefined") {
-      if (status) status.textContent = "⚠️ មិនអាចទាញបណ្ណាល័យ Excel បានទេ សូមពិនិត្យអ៊ីនធឺណិត។";
+      if (statusEl) statusEl.textContent = "⚠️ មិនទាន់ផ្ទុកបណ្ណាល័យ Excel រួចរាល់ទេ សូមពិនិត្យអ៊ីនធឺណិត!";
       return;
     }
 
     const headers = [
-      "ល.រ",
-      "គោត្តនាម និងនាម",
-      "ភេទ",
-      "ថ្ងៃខែឆ្នាំកំណើត",
-      "ភូមិ/អាសយដ្ឋាន",
-      "លេខទូរស័ព្ទអាណាព្យាបាល",
-      "ឈ្មោះឪពុក",
-      "ឈ្មោះម្តាយ",
-      "សិស្សពិការ (បាទ/ទេ)",
-      "សិស្សក្រីក្រ (បាទ/ទេ)"
+      [
+        "គោត្តនាម និងនាម",
+        "ភេទ",
+        "ថ្ងៃខែឆ្នាំកំណើត",
+        "ភូមិ/អាសយដ្ឋាន",
+        "លេខទូរស័ព្ទអាណាព្យាបាល",
+        "សិស្សពិការ (បាទ/ទេ)",
+        "សិស្សក្រីក្រ (បាទ/ទេ)"
+      ],
+      [
+        "សុខ ដារ៉ា",
+        "ប្រុស",
+        "2014-05-12",
+        "ភូមិអង្គតាសោម",
+        "012345678",
+        "ទេ",
+        "ទេ"
+      ]
     ];
 
-    const sampleRow = [
-      1,
-      "សុខ ដារ៉ា",
-      "ប្រុស",
-      "2015-05-12",
-      "ភូមិអង្គតាសោម",
-      "012345678",
-      "សុខ ចាន់",
-      "ម៉ែន ស្រី",
-      "ទេ",
-      "ទេ"
-    ];
-
-    const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
+    const ws = XLSX.utils.aoa_to_sheet(headers);
     ws["!cols"] = [
-      { wch: 6 }, { wch: 24 }, { wch: 10 }, { wch: 18 }, { wch: 24 },
-      { wch: 22 }, { wch: 20 }, { wch: 20 }, { wch: 18 }, { wch: 18 }
+      { wch: 24 },
+      { wch: 10 },
+      { wch: 18 },
+      { wch: 24 },
+      { wch: 22 },
+      { wch: 18 },
+      { wch: 18 }
     ];
 
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "ប្រវត្តិរូបសិស្ស");
-    XLSX.writeFile(wb, `គំរូ_ប្រវត្តិរូបសិស្ស_${clsId}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, "Students");
 
-    if (status) status.textContent = `✅ បានទាញយកគំរូ Excel សម្រាប់ ${clsLabel} រួចរាល់!`;
+    const clsId = getActiveClassIdForExcel();
+    XLSX.writeFile(wb, `template_students_${clsId}.xlsx`);
+    if (statusEl) statusEl.textContent = `✅ បានទាញគំរូ Excel (${clsId}) រួចរាល់!`;
   };
 
-  // បម្លែងតម្លៃបាទ/ចាស ឬ yes ទៅជា Boolean
-  function toBoolFlag(val) {
-    const s = String(val ?? "").trim().toLowerCase();
-    return s === "បាទ" || s === "បាទ/ចាស" || s === "ចាស" || s === "yes" || s === "true" || s === "1" || s === "មាន";
-  }
-
-  // ២. មុខងារនាំចូលប្រវត្តិរូបសិស្សពីឯកសារ Excel
-  window.importStudentProfileFromExcel = function (event) {
-    const file = event.target.files?.[0];
-    const status = document.getElementById("xl-profile-status");
-    const clsId = document.getElementById("xl-profile-class-select")?.value || "g6";
-    const clsLabel = XL_PROFILE_CLASS_LABELS[clsId] || clsId;
-    const mode = document.querySelector('input[name="xl-import-mode"]:checked')?.value || "append";
-
+  // ២. មុខងារនាំចូលទិន្នន័យសិស្សពី Excel (.xlsx / .xls / .csv)
+  window.importStudentsFromExcel = function (event) {
+    const file = event.target?.files?.[0];
+    const statusEl = document.getElementById("emis45-excel-inline-status");
     if (!file) return;
+
     if (typeof XLSX === "undefined") {
-      if (status) status.textContent = "⚠️ មិនអាចទាញបណ្ណាល័យ Excel បានទេ សូមពិនិត្យអ៊ីនធឺណិត។";
+      if (statusEl) statusEl.textContent = "⚠️ មិនទាន់ផ្ទុកបណ្ណាល័យ Excel ទេ!";
       return;
     }
 
@@ -14016,72 +13955,74 @@
     reader.onload = function (e) {
       try {
         const data = new Uint8Array(e.target.result);
-        const wb = XLSX.read(data, { type: "array" });
-        const sheetName = wb.SheetNames[0];
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+        const workbook = XLSX.read(data, { type: "array" });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
 
-        const importedStudents = [];
-        rows.forEach((r, idx) => {
-          const name = String(
-            r["គោត្តនាម និងនាម"] || r["ឈ្មោះសិស្ស"] || r["ឈ្មោះ"] || r["name"] || r["Name"] || ""
-          ).trim();
-          if (!name) return;
-
-          const genderRaw = String(r["ភេទ"] || r["gender"] || r["Gender"] || "").trim();
-          const gender = genderRaw.includes("ស្រី") || genderRaw.toUpperCase() === "F" ? "ស្រី" : "ប្រុស";
-
-          importedStudents.push({
-            id: `stu_${Date.now()}_${idx}`,
-            name,
-            fullName: name,
-            gender,
-            dob: String(r["ថ្ងៃខែឆ្នាំកំណើត"] || r["dob"] || r["DOB"] || "").trim(),
-            village: String(r["ភូមិ/អាសយដ្ឋាន"] || r["ភូមិ"] || r["អាសយដ្ឋាន"] || r["village"] || "").trim(),
-            phone: String(r["លេខទូរស័ព្ទអាណាព្យាបាល"] || r["លេខទូរស័ព្ទ"] || r["phone"] || "").trim(),
-            fatherName: String(r["ឈ្មោះឪពុក"] || r["fatherName"] || "").trim(),
-            motherName: String(r["ឈ្មោះម្តាយ"] || r["motherName"] || "").trim(),
-            isDisabled: toBoolFlag(r["សិស្សពិការ (បាទ/ទេ)"] ?? r["សិស្សពិការ"] ?? r["isDisabled"]),
-            isPoor: toBoolFlag(r["សិស្សក្រីក្រ (បាទ/ទេ)"] ?? r["សិស្សក្រីក្រ"] ?? r["isPoor"])
-          });
-        });
-
-        if (importedStudents.length === 0) {
-          if (status) status.textContent = "⚠️ រកមិនឃើញឈ្មោះសិស្សក្នុងឯកសារ Excel នេះទេ។ សូមពិនិត្យក្បាលតារាង។";
+        if (!rows.length) {
+          if (statusEl) statusEl.textContent = "⚠️ ឯកសារ Excel នេះមិនមានទិន្នន័យទេ!";
           return;
         }
 
-        // រក្សាទុកទៅក្នុង window.emis45SyncedClasses & localStorage
-        window.emis45SyncedClasses = window.emis45SyncedClasses || {};
-        const existingObj = window.emis45SyncedClasses[clsId] || {};
-        const oldList = Array.isArray(existingObj.students) ? existingObj.students : [];
-        const finalList = mode === "replace" ? importedStudents : [...oldList, ...importedStudents];
-
-        window.emis45SyncedClasses[clsId] = {
-          ...existingObj,
-          classId: clsId,
-          students: finalList,
-          updatedAt: new Date().toISOString()
+        const isYes = (v) => {
+          const s = String(v || "").trim().toLowerCase();
+          return s === "បាទ" || s === "ចាស" || s === "បាទ/ចាស" || s === "yes" || s === "true" || s === "1";
         };
 
+        const importedStudents = rows.map((r, idx) => ({
+          id: "stu_xls_" + Date.now() + "_" + idx,
+          name: String(r["គោត្តនាម និងនាម"] || r["ឈ្មោះសិស្ស"] || r["name"] || "").trim(),
+          gender: String(r["ភេទ"] || r["gender"] || "ប្រុស").trim(),
+          dob: String(r["ថ្ងៃខែឆ្នាំកំណើត"] || r["dob"] || "").trim(),
+          village: String(r["ភូមិ/អាសយដ្ឋាន"] || r["ភូមិ"] || r["village"] || "").trim(),
+          phone: String(r["លេខទូរស័ព្ទអាណាព្យាបាល"] || r["លេខទូរស័ព្ទ"] || r["phone"] || "").trim(),
+          isDisabled: isYes(r["សិស្សពិការ (បាទ/ទេ)"] || r["សិស្សពិការ"] || r["isDisabled"]),
+          isPoor: isYes(r["សិស្សក្រីក្រ (បាទ/ទេ)"] || r["សិស្សក្រីក្រ"] || r["isPoor"])
+        })).filter(s => s.name !== "");
+
+        if (!importedStudents.length) {
+          if (statusEl) statusEl.textContent = "⚠️ រកមិនឃើញជួរឈរ «គោត្តនាម និងនាម» ទេ!";
+          return;
+        }
+
+        const clsId = getActiveClassIdForExcel();
+        window.emis45SyncedClasses = window.emis45SyncedClasses || {};
+        if (!window.emis45SyncedClasses[clsId]) {
+          window.emis45SyncedClasses[clsId] = { students: [] };
+        }
+        const existing = Array.isArray(window.emis45SyncedClasses[clsId].students)
+          ? window.emis45SyncedClasses[clsId].students
+          : [];
+
+        // បន្ថែមសិស្សថ្មីចូលក្នុងថ្នាក់បច្ចុប្បន្ន
+        window.emis45SyncedClasses[clsId].students = existing.concat(importedStudents);
         localStorage.setItem("emis45_cached_classes", JSON.stringify(window.emis45SyncedClasses));
 
-        // ហៅមុខងារ Sync / Render របស់ Link 2 ប្រសិនបើមាន
-        if (typeof window.saveAllData === "function") window.saveAllData();
-        if (typeof window.renderStudents === "function") window.renderStudents();
-        if (typeof window.syncClassToCloud === "function") window.syncClassToCloud(clsId);
+        // ហៅមុខងាររក្សាទុក និង Sync ឡើង Cloud របស់កម្មវិធីដើម (បើមាន)
+        if (typeof window.saveCurrentClassToCloud === "function") window.saveCurrentClassToCloud();
+        if (typeof window.saveAllData === "function") window.saveAllData("");
+        if (typeof window.renderStudentsTable === "function") window.renderStudentsTable();
 
-        if (status) {
-          status.textContent = `✅ បាននាំចូលសិស្សចំនួន ${importedStudents.length} នាក់ ចូលទៅ ${clsLabel} (សរុប ${finalList.length} នាក់)!`;
+        if (statusEl) {
+          statusEl.textContent = `✅ បាននាំចូលសិស្សចំនួន ${importedStudents.length} នាក់ ចូលថ្នាក់ ${clsId} រួចរាល់!`;
         }
       } catch (err) {
-        console.error("Excel import error:", err);
-        if (status) status.textContent = "❌ មានបញ្ហាក្នុងការអានឯកសារ Excel។ សូមប្រើគំរូ .xlsx។";
+        console.error(err);
+        if (statusEl) statusEl.textContent = "❌ មានបញ្ហាក្នុងការអានឯកសារ Excel។";
       } finally {
         event.target.value = "";
       }
     };
     reader.readAsArrayBuffer(file);
   };
+
+  // រត់ពិនិត្យ និងបង្ហាញប៊ូតុងដោយស្វ័យប្រវត្តិពេលអ្នកបើកផ្ទាំង «ប្រវត្តិរូបសិស្ស»
+  const excelBarObserver = new MutationObserver(() => {
+    injectInlineStudentExcelToolbar();
+  });
+  excelBarObserver.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("load", injectInlineStudentExcelToolbar);
+</script>
 </script>
 </body>
 </html>
