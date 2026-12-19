@@ -13575,7 +13575,7 @@
             }
         });
     </script>
-    <!-- Real-Time Firebase Auto-Sync for Link 2 (thommak-mongkol-emis45) -->
+   <!-- Real-Time Firebase Auto-Sync for Link 2 (thommak-mongkol-emis45) -->
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -13593,6 +13593,7 @@
   const params = new URLSearchParams(window.location.search);
   const currentClassId = params.get("class") || "g6";
   const schoolCode = params.get("school") || "03130406021";
+  const LOCAL_BACKUP_KEY = `EMIS45_CLASS_${schoolCode}_${currentClassId}`;
 
   const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
   const auth = getAuth(app);
@@ -13600,14 +13601,33 @@
   const docRef = doc(db, "artifacts", "moeys-emis-thommamongkol-school27", "public", "data", "emis45_classes", `${schoolCode}_${currentClassId}`);
 
   let lastSavedStr = "";
-  let syncTimer = null;
+  let isReadyToPush = false;
 
-  async function pushToCloud() {
+  // ១. ទាញទិន្នន័យបម្រុងពី localStorage ភ្លាមៗពេលបើកទំព័រ (ការពារបាត់ទិន្នន័យពេលគ្មានអ៊ីនធឺណិត)
+  function loadLocalBackup() {
+    if (typeof appState === "undefined") return;
+    try {
+      const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+      if (raw) {
+        Object.assign(appState, JSON.parse(raw));
+        lastSavedStr = raw;
+        if (typeof applySettingsToDashboard === "function") applySettingsToDashboard();
+      }
+    } catch (e) {}
+  }
+
+  // ២. បញ្ជូនទិន្នន័យទៅ localStorage និង Firebase ស្វ័យប្រវត្តិ
+  async function saveEverywhere() {
     if (typeof appState === "undefined") return;
     try {
       const jsonStr = JSON.stringify(appState);
       if (jsonStr === lastSavedStr) return;
+
+      // រក្សាទុកក្នុង localStorage ជាប់ជានិច្ច
+      localStorage.setItem(LOCAL_BACKUP_KEY, jsonStr);
       lastSavedStr = jsonStr;
+
+      if (!isReadyToPush) return;
       await setDoc(docRef, {
         classId: currentClassId,
         schoolCode: schoolCode,
@@ -13615,45 +13635,50 @@
         dataJson: jsonStr
       });
     } catch (err) {
-      console.error("Cloud push error:", err);
+      console.error("Save error (Cloud/Local):", err);
+      if (typeof showToast === "function") {
+        showToast("បញ្ជូនទៅ Cloud មានបញ្ហា (បានរក្សាទុកក្នុងម៉ាស៊ីន)", true);
+      }
     }
   }
 
-  // តាមដាន និងរក្សាទុកស្វ័យប្រវត្តិរាល់ពេលមានការកែប្រែ appState
-  if (typeof window.saveState === "function") {
-    const origSave = window.saveState;
-    window.saveState = function (...args) {
-      const res = origSave.apply(this, args);
-      clearTimeout(syncTimer);
-      syncTimer = setTimeout(pushToCloud, 600);
-      return res;
-    };
-  }
+  // តាមដានការកែប្រែ appState រៀងរាល់ 2 វិនាទី (ដំណើរការទោះមិនប្រើ saveState ក៏ដោយ)
+  setInterval(saveEverywhere, 2000);
+  loadLocalBackup();
 
-  // ចូលប្រើ Firebase និងទាញយកទិន្នន័យថ្នាក់នេះពី Cloud អូតូ
+  // ៣. ចូលប្រើ Firebase និងទាញយកទិន្នន័យពី Cloud
   signInAnonymously(auth).then(async () => {
     try {
       const snap = await getDoc(docRef);
       if (snap.exists() && snap.data().dataJson && typeof appState !== "undefined") {
-        const cloudData = JSON.parse(snap.data().dataJson);
-        lastSavedStr = snap.data().dataJson;
-        Object.assign(appState, cloudData);
+        const remoteStr = snap.data().dataJson;
+        Object.assign(appState, JSON.parse(remoteStr));
+        localStorage.setItem(LOCAL_BACKUP_KEY, remoteStr);
+        lastSavedStr = remoteStr;
         if (typeof applySettingsToDashboard === "function") applySettingsToDashboard();
       }
     } catch (e) {
       console.error("Cloud load error:", e);
+    } finally {
+      isReadyToPush = true;
     }
 
     onSnapshot(docRef, (snap) => {
       if (!snap.exists() || !snap.data().dataJson || typeof appState === "undefined") return;
-      if (snap.data().dataJson === lastSavedStr) return;
+      const remoteStr = snap.data().dataJson;
+      if (remoteStr === lastSavedStr) return;
       try {
-        lastSavedStr = snap.data().dataJson;
-        Object.assign(appState, JSON.parse(snap.data().dataJson));
+        lastSavedStr = remoteStr;
+        Object.assign(appState, JSON.parse(remoteStr));
+        localStorage.setItem(LOCAL_BACKUP_KEY, remoteStr);
         if (typeof applySettingsToDashboard === "function") applySettingsToDashboard();
       } catch (e) {}
     });
-  }).catch(err => console.error("Firebase Auth error:", err));
+  }).catch(err => {
+    console.error("Firebase Auth error:", err);
+    isReadyToPush = true;
+  });
+</script>
 </script>
 </body>
 </html>
