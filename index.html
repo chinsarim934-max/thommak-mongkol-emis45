@@ -13574,8 +13574,7 @@
                 console.error("Error reading class parameter:", e);
             }
         });
-    </script>
- 
+    </script> 
  <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -13589,70 +13588,6 @@
     messagingSenderId: "715512358070",
     appId: "1:715512358070:web:2a8bc1ac880e58bfb5f217"
   };
-
-  // 1. ភ្ជាប់ Firebase App
-  const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_SCHOOL_FIREBASE_CONFIG);
-  const auth = getAuth(app);
-
-  // 2. បើក Offline Persistence (ទោះបិទកម្មវិធី ឬដាច់អ៊ីនធឺណិត ពេលបើកវិញវា Auto-Sync)
-  const db = initializeFirestore(app, {
-    localCache: persistentLocalCache({
-      tabManager: persistentMultipleTabManager()
-    })
-  });
-
-  // 3. រក្សាការចូលគណនីជាប់រហូត (Local Persistence) + Auto Anonymous Login
-  async function startPermanentCloudSync() {
-    try {
-      await setPersistence(auth, browserLocalPersistence);
-    } catch (e) {
-      console.log("Auth persistence:", e);
-    }
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        try {
-          await signInAnonymously(auth);
-        } catch (err) {
-          console.error("Anonymous sign-in error:", err);
-        }
-        return;
-      }
-
-      // 4. ស្តាប់ទិន្នន័យ Real-time គ្រប់ទាំង ៨ ថ្នាក់
-      const colRef = collection(db, "artifacts/moeys-emis-thommamongkol-school27/public/data/emis45_classes");
-      window.emis45SyncedClasses = window.emis45SyncedClasses || {};
-
-      // ទាញទិន្នន័យចាស់ពី localStorage មកបង្ហាញភ្លាមៗពេលបើកកម្មវិធី
-      const cached = localStorage.getItem("emis45_cached_classes");
-      if (cached) {
-        try { window.emis45SyncedClasses = JSON.parse(cached); } catch (_) {}
-      }
-
-      onSnapshot(colRef, (snapshot) => {
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data() || {};
-          const parts = docSnap.id.split("_");
-          const classId = parts.length > 1 ? parts.slice(1).join("_") : docSnap.id;
-          window.emis45SyncedClasses[classId] = data;
-        });
-
-        localStorage.setItem("emis45_cached_classes", JSON.stringify(window.emis45SyncedClasses));
-
-        const statusBadge = document.getElementById("auto-cloud-status");
-        if (statusBadge) {
-          statusBadge.textContent = "🟢 Cloud Auto-Sync ភ្ជាប់ជាប់រហូត";
-        }
-      }, (error) => {
-        console.warn("Realtime sync error:", error);
-      });
-    });
-  }
-
-  startPermanentCloudSync();
-  window.addEventListener("online", startPermanentCloudSync);
-</script>
-
 
   // 1. ភ្ជាប់ Firebase App
   const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_SCHOOL_FIREBASE_CONFIG);
