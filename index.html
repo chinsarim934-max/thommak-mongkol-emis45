@@ -13652,14 +13652,7 @@
   startPermanentCloudSync();
   window.addEventListener("online", startPermanentCloudSync);
 </script>
-```[cite: 8]
 
-### ជំហានចុងក្រោយ៖
-1. **ជំនួស** កូដ `<script type="module">` ចាស់ (ដែលមាន `PUT_YOUR_APP_ID_HERE`) ទាំងនៅក្នុង `index.html` របស់ **Link ទី១** (`thommak-mongkol-emis30`) និង **Link ទី២** (`thommak-mongkol-emis45`) ដោយកូដពេញលេញខាងលើនេះ។
-2. ចុចប៊ូតុងពណ៌បៃតង **`Commit changes...`** លើ GitHub ទាំងពីរ Link។
-3. រង់ចាំ ១–២ នាទី រួចចុច **`Ctrl + F5`** នៅលើកម្មវិធីទាំងពីរ — វានឹង Auto-Connect ទៅ Firebase Cloud `thommamongkol-school27-b948d` ដោយស្វ័យប្រវត្តិរហូត[cite: 8]។
-
-*(បញ្ជាក់៖ ត្រូវប្រាកដថាអ្នកបានបើក **Anonymous Sign-in** នៅក្នុង Firebase Console → Authentication → Sign-in method រួចហើយ។)*
 
   // 1. ភ្ជាប់ Firebase App
   const app = getApps().length ? getApps()[0] : initializeApp(EMBEDDED_SCHOOL_FIREBASE_CONFIG);
