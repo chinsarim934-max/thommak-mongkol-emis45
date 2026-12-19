@@ -13651,34 +13651,7 @@
   startPermanentCloudSync();
   window.addEventListener("online", startPermanentCloudSync);
 </script>
-   <!-- Real-Time Firebase Auto-Sync for Link 2 (thommak-mongkol-emis45) -->
-<script type="module">
-  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyDGzrfglM4nTim7OP6LN4nrDJKpgh5Te34",
-    authDomain: "thommangkol.firebaseapp.com",
-    projectId: "thommangkol",
-    storageBucket: "thommangkol.firebasestorage.app",
-    messagingSenderId: "34371044909",
-    appId: "1:34371044909:web:face5f4eca7e5d4b08daa4"
-  };
-
-  const params = new URLSearchParams(window.location.search);
-  const currentClassId = params.get("class") || "g6";
-  const schoolCode = params.get("school") || "03130406021";
-  const LOCAL_BACKUP_KEY = `EMIS45_CLASS_${schoolCode}_${currentClassId}`;
-
-  const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-  const docRef = doc(db, "artifacts", "moeys-emis-thommamongkol-school27", "public", "data", "emis45_classes", `${schoolCode}_${currentClassId}`);
-
-  let lastSavedStr = "";
-  let isReadyToPush = false;
-
+ 
   // ១. ទាញទិន្នន័យបម្រុងពី localStorage ភ្លាមៗពេលបើកទំព័រ (ការពារបាត់ទិន្នន័យពេលគ្មានអ៊ីនធឺណិត)
   function loadLocalBackup() {
     if (typeof appState === "undefined") return;
@@ -13755,11 +13728,9 @@
     isReadyToPush = true;
   });
 </script>
-</script>
    <!-- បណ្ណាល័យ SheetJS សម្រាប់ទាញគំរូ និងនាំចូល Excel (.xlsx / .xls / .csv) -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 
-<script>
   // មុខងារបង្កើត និងដាក់ប៊ូតុងទីតាំងថេរ (Inline / Docked) នៅក្នុងផ្នែក «ប្រវត្តិរូបសិស្ស»
   function injectInlineStudentExcelToolbar() {
     // កុំឱ្យដាក់ជាន់គ្នា
