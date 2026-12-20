@@ -13576,35 +13576,34 @@
         });
   
 </script>
-    <!-- Auto-Sync Bridge: Link 2 (thommak-mongkol-emis45) <--> Link 1 (thommak-mongkol-emis30) -->
+  <!-- Auto-Sync Bridge: Link 2 (thommak-mongkol-emis45) <-> Link 1 (thommak-mongkol-emis37) -->
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-  const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAtgDN6HcnOxIe6X6WDrJkim-os5Zj-OgY",
-  authDomain: "thommamongkol-school27-b948d.firebaseapp.com",
-  projectId: "thommamongkol-school27-b948d",
-  storageBucket: "thommamongkol-school27-b948d.firebasestorage.app",
-  messagingSenderId: "715512358070",
-  appId: "1:715512358070:web:2a8bc1ac880e58bfb5f217"
-};
+  const EMIS45_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAtgDN6HcnOxIe6X6WDrJkim-os5Zj-OgY",
+    authDomain: "thommamongkol-school27-b948d.firebaseapp.com",
+    projectId: "thommamongkol-school27-b948d",
+    storageBucket: "thommamongkol-school27-b948d.firebasestorage.app",
+    messagingSenderId: "715512358070",
+    appId: "1:715512358070:web:2a8bc1ac880e58bfb5f217"
+  };
+
   const APP_ID = "thommamongkol-emis-v1";
   const urlParams = new URLSearchParams(window.location.search);
   const SCHOOL_CODE = (urlParams.get("school") || "03130406021").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
   const CLASS_ID = (urlParams.get("class") || localStorage.getItem("emis45_active_class") || "g6").trim();
   localStorage.setItem("emis45_active_class", CLASS_ID);
 
-  // កាត់កូដបែងចែកទិន្នន័យតាមថ្នាក់ (Class Isolation)
   const roomDocPath = `artifacts/${APP_ID}/public/data/school_emis_rooms/${SCHOOL_CODE}`;
   const classDocPath = `artifacts/${APP_ID}/public/data/emis45_classes/${SCHOOL_CODE}_${CLASS_ID}`;
 
-  const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+  const emisApp = getApps().find(a => a.name === "emis45_sync") || initializeApp(EMIS45_FIREBASE_CONFIG, "emis45_sync");
+  const auth = getAuth(emisApp);
+  const db = getFirestore(emisApp);
 
-  // បម្លែងទិន្នន័យពី Link 2 (appState) ទៅជាទម្រង់ដែល Link 1 ស្គាល់
   function convertAppStateToLink1Class() {
     const st = window.appState || (typeof appState !== "undefined" ? appState : null);
     if (!st) return null;
@@ -13632,15 +13631,11 @@
     };
   }
 
-  // មុខងារបាញ់ទិន្នន័យថ្នាក់នេះទៅ Link 1 ដោយស្វ័យប្រវត្តិ
   window.pushLink2ToLink1 = async function () {
     const payload = convertAppStateToLink1Class();
     if (!payload || !auth.currentUser) return;
     try {
-      // ១. រក្សាទុកដាច់ដោយឡែកតាមថ្នាក់ (emis45_classes/03130406021_g6)
       await setDoc(doc(db, classDocPath), payload, { merge: true });
-
-      // ២. អាប់ដេតចូល Room រួមរបស់ Link 1 (school_emis_rooms/03130406021) ដោយមិនប៉ះពាល់ថ្នាក់ផ្សេង
       const roomRef = doc(db, roomDocPath);
       const roomSnap = await getDoc(roomRef);
       if (roomSnap.exists()) {
@@ -13669,7 +13664,6 @@
     }
   };
 
-  // ភ្ជាប់អូតូជាអចិន្ត្រៃយ៍ និងចាប់យករាល់ពេលហៅ saveState()
   async function startLink2Bridge() {
     try { await setPersistence(auth, browserLocalPersistence); } catch (_) {}
     onAuthStateChanged(auth, async (user) => {
@@ -13677,12 +13671,10 @@
         try { await signInAnonymously(auth); } catch (_) {}
         return;
       }
-      // បាញ់ទិន្នន័យលើកដំបូងពេលបើក Link 2
       setTimeout(() => window.pushLink2ToLink1(), 1200);
     });
   }
 
-  // ភ្ជាប់ជាមួយ saveState() របស់ Link 2 ដោយស្វ័យប្រវត្តិ
   const origSaveState = window.saveState;
   if (typeof origSaveState === "function") {
     window.saveState = function (...args) {
@@ -13694,6 +13686,6 @@
 
   startLink2Bridge();
   window.addEventListener("online", startLink2Bridge);
-</script>
+</script> 
 </body>
 </html>
