@@ -13687,5 +13687,53 @@
   startLink2Bridge();
   window.addEventListener("online", startLink2Bridge);
 </script> 
+    <!-- Return to Link 1 on Exit / Close -->
+<script>
+  (function () {
+    const urlParams = new URLSearchParams(window.location.search);
+    const schoolCode = (urlParams.get("school") || "03130406021").trim();
+    const LINK1_RETURN_URL =
+      `https://chinsarim934-max.github.io/thommak-mongkol-emis37/?school=${encodeURIComponent(schoolCode)}`;
+
+    function returnToLink1(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+      if (typeof window.pushLink2ToLink1 === "function") {
+        Promise.resolve(window.pushLink2ToLink1()).finally(() => {
+          window.location.href = LINK1_RETURN_URL;
+        });
+      } else {
+        window.location.href = LINK1_RETURN_URL;
+      }
+    }
+
+    // គ្រប់គ្រងអនុគមន៍បិទ/ចាកចេញរបស់កម្មវិធីចាស់
+    window.exitApp = returnToLink1;
+    window.closeApp = returnToLink1;
+    window.backToPrincipal = returnToLink1;
+
+    // ចាប់ប៊ូតុង «បិទ/Exit» ឬប៊ូតុងដែលមានពាក្យ Exit / បិទ
+    document.addEventListener(
+      "click",
+      function (e) {
+        const el = e.target.closest("button, a, [role='button']");
+        if (!el) return;
+        const txt = (el.textContent || "").toLowerCase();
+        const onclickAttr = (el.getAttribute("onclick") || "").toLowerCase();
+        const isExitBtn =
+          txt.includes("exit") ||
+          txt.includes("បិទ") ||
+          onclickAttr.includes("close()") ||
+          onclickAttr.includes("exit");
+        if (!isExitBtn) return;
+        returnToLink1(e);
+      },
+      true
+    );
+  })();
+</script>
 </body>
 </html>
