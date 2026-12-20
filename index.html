@@ -13687,53 +13687,66 @@
   startLink2Bridge();
   window.addEventListener("online", startLink2Bridge);
 </script> 
-    <!-- Return to Link 1 on Exit / Close -->
+   <!-- Safe Return to Link 1 on Exit (No Freeze) -->
 <script>
   (function () {
     const urlParams = new URLSearchParams(window.location.search);
     const schoolCode = (urlParams.get("school") || "03130406021").trim();
-    const LINK1_RETURN_URL =
+    const LINK1_URL =
       `https://chinsarim934-max.github.io/thommak-mongkol-emis37/?school=${encodeURIComponent(schoolCode)}`;
 
-    function returnToLink1(e) {
+    let navigating = false;
+
+    function goBackLink1(e) {
       if (e) {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
       }
-      if (typeof window.pushLink2ToLink1 === "function") {
-        Promise.resolve(window.pushLink2ToLink1()).finally(() => {
-          window.location.href = LINK1_RETURN_URL;
-        });
-      } else {
-        window.location.href = LINK1_RETURN_URL;
-      }
+      if (navigating) return;
+      navigating = true;
+
+      try {
+        if (typeof window.pushLink2ToLink1 === "function") {
+          Promise.race([
+            Promise.resolve(window.pushLink2ToLink1()),
+            new Promise((r) => setTimeout(r, 400))
+          ]).finally(() => {
+            window.location.replace(LINK1_URL);
+          });
+          return;
+        }
+      } catch (_) {}
+
+      window.location.replace(LINK1_URL);
     }
 
-    // គ្រប់គ្រងអនុគមន៍បិទ/ចាកចេញរបស់កម្មវិធីចាស់
-    window.exitApp = returnToLink1;
-    window.closeApp = returnToLink1;
-    window.backToPrincipal = returnToLink1;
+    window.exitApp = goBackLink1;
+    window.closeApp = goBackLink1;
+    window.backToPrincipal = goBackLink1;
 
-    // ចាប់ប៊ូតុង «បិទ/Exit» ឬប៊ូតុងដែលមានពាក្យ Exit / បិទ
     document.addEventListener(
       "click",
       function (e) {
         const el = e.target.closest("button, a, [role='button']");
         if (!el) return;
-        const txt = (el.textContent || "").toLowerCase();
-        const onclickAttr = (el.getAttribute("onclick") || "").toLowerCase();
-        const isExitBtn =
-          txt.includes("exit") ||
+        const txt = (el.textContent || "").trim().toLowerCase();
+        const attr = (el.getAttribute("onclick") || "").toLowerCase();
+        if (
+          txt === "exit" ||
+          txt.includes("បិទ/exit") ||
           txt.includes("បិទ") ||
-          onclickAttr.includes("close()") ||
-          onclickAttr.includes("exit");
-        if (!isExitBtn) return;
-        returnToLink1(e);
+          attr.includes("close()") ||
+          attr.includes("exitapp") ||
+          attr.includes("closeapp")
+        ) {
+          goBackLink1(e);
+        }
       },
       true
     );
   })();
+</script>
 </script>
 </body>
 </html>
