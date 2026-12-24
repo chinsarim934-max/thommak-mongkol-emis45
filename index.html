@@ -13765,5 +13765,131 @@
     );
   })();
 </script>
+    <!-- Unified Firebase Project Override for Link 2 (thommamongkol-school27-b-ad8e2) -->
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, setPersistence, browserLocalPersistence, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, enableNetwork, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const APP_ID = "thommamongkol-emis-v1";
+  const UNIFIED_CFG = {
+    apiKey: "AIzaSyBCMI5J1_l8oG9ic3l2X0PPkmSdvJ2vCI",
+    authDomain: "thommamongkol-school27-b-ad8e2.firebaseapp.com",
+    projectId: "thommamongkol-school27-b-ad8e2",
+    storageBucket: "thommamongkol-school27-b-ad8e2.firebasestorage.app",
+    messagingSenderId: "649816829780",
+    appId: "1:649816829780:web:546fe8cf30f15476af62c1"
+  };
+
+  const DEVICE_ID = "emis45_" + Math.random().toString(36).slice(2, 9);
+  const q = new URLSearchParams(window.location.search);
+  const SCHOOL_CODE = (q.get("school") || window.appState?.settings?.schoolCode || localStorage.getItem("emis45_active_school") || "03130406021").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+  const CLASS_ID = (q.get("class") || localStorage.getItem("emis45_active_class") || "g6").trim() || "g6";
+  localStorage.setItem("emis45_active_school", SCHOOL_CODE);
+  localStorage.setItem("emis45_active_class", CLASS_ID);
+
+  const classDocPath = `artifacts/${APP_ID}/public/data/emis45_classes/${SCHOOL_CODE}_${CLASS_ID}`;
+  const roomDocPath = `artifacts/${APP_ID}/public/data/school_emis_rooms/${SCHOOL_CODE}`;
+
+  const app = getApps().find(a => a.name === "emis45_unified_ad8e2") || initializeApp(UNIFIED_CFG, "emis45_unified_ad8e2");
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let applyingRemote = false;
+  let timer = null;
+  let lastRev = 0;
+
+  window.pushLink2CloudNow = async function () {
+    if (applyingRemote || !auth.currentUser || !window.appState) return;
+    const st = window.appState;
+    const payload = {
+      schoolCode: SCHOOL_CODE,
+      classId: CLASS_ID,
+      className: st.settings?.grade || CLASS_ID,
+      teacherName: st.settings?.teacher || "",
+      teacherPhone: st.settings?.phone || "",
+      students: Array.isArray(st.students) ? st.students : [],
+      scores: st.scores || {},
+      attendance: st.attendance || {},
+      updatedAt: Date.now(),
+      updatedBy: DEVICE_ID
+    };
+
+    try {
+      await enableNetwork(db);
+      await setDoc(doc(db, classDocPath), payload, { merge: true });
+
+      const roomRef = doc(db, roomDocPath);
+      const roomSnap = await getDoc(roomRef);
+      let roomParsed = {};
+      if (roomSnap.exists() && roomSnap.data()?.stateJson) {
+        try { roomParsed = JSON.parse(roomSnap.data().stateJson) || {}; } catch (_) {}
+      }
+      roomParsed.classes = roomParsed.classes || {};
+      roomParsed.classes[CLASS_ID] = {
+        ...(roomParsed.classes[CLASS_ID] || {}),
+        id: CLASS_ID,
+        className: payload.className,
+        teacher: { ...(roomParsed.classes[CLASS_ID]?.teacher || {}), name: payload.teacherName, phone: payload.teacherPhone },
+        students: payload.students,
+        updatedAt: payload.updatedAt
+      };
+      await setDoc(roomRef, { schoolCode: SCHOOL_CODE, updatedAt: payload.updatedAt, updatedBy: DEVICE_ID, stateJson: JSON.stringify(roomParsed) }, { merge: true });
+    } catch (e) {
+      console.warn("Link 2 push warning:", e);
+    }
+  };
+
+  if (typeof window.saveState === "function" && !window.saveState.__emis45Unified) {
+    const orig = window.saveState;
+    window.saveState = function (...args) {
+      const r = orig.apply(this, args);
+      clearTimeout(timer);
+      timer = setTimeout(() => window.pushLink2CloudNow(), 600);
+      return r;
+    };
+    window.saveState.__emis45Unified = true;
+  }
+
+  try { await setPersistence(auth, browserLocalPersistence); } catch (_) {}
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { try { await signInAnonymously(auth); } catch (_) {} return; }
+    try {
+      const snap = await getDoc(doc(db, classDocPath));
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d?.updatedBy !== DEVICE_ID && window.appState) {
+          applyingRemote = true;
+          if (Array.isArray(d.students) && d.students.length) window.appState.students = d.students;
+          if (d.scores) window.appState.scores = d.scores;
+          if (d.attendance) window.appState.attendance = d.attendance;
+          localStorage.setItem("khmer_grade6_score_system_v3", JSON.stringify(window.appState));
+          if (typeof window.applySettingsToDashboard === "function") window.applySettingsToDashboard();
+          applyingRemote = false;
+        }
+      } else {
+        await window.pushLink2CloudNow();
+      }
+    } catch (_) {}
+
+    onSnapshot(doc(db, classDocPath), (snap) => {
+      if (!snap.exists() || !window.appState) return;
+      const d = snap.data();
+      if (d?.updatedBy === DEVICE_ID) return;
+      const rev = Number(d?.updatedAt || 0);
+      if (rev && rev <= lastRev) return;
+      lastRev = rev;
+      const el = document.activeElement;
+      if (el && ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return;
+      applyingRemote = true;
+      if (Array.isArray(d.students) && d.students.length) window.appState.students = d.students;
+      if (d.scores) window.appState.scores = d.scores;
+      if (d.attendance) window.appState.attendance = d.attendance;
+      localStorage.setItem("khmer_grade6_score_system_v3", JSON.stringify(window.appState));
+      if (typeof window.applySettingsToDashboard === "function") window.applySettingsToDashboard();
+      applyingRemote = false;
+    });
+  });
+</script>
 </body>
 </html>
